@@ -1,4 +1,4 @@
 #!/bin/bash
 
 docker build -t go-api .
-docker compose up -d
+#docker compose up -d

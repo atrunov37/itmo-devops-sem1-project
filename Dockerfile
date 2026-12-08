@@ -10,14 +10,12 @@ RUN go mod download
 
 COPY . .
 
-RUN go build -o go-api
+RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o go-api
+
+FROM alpine:latest
+
+WORKDIR /root/
+
+COPY --from=build /app/go-api .
 
 CMD ["./go-api"]
-
-#FROM alpine:latest
-
-#WORKDIR /root/
-
-#COPY --from=build /app/docker-api .
-
-#CMD ["./docker-api"]
