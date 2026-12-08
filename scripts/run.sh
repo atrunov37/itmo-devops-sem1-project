@@ -2,8 +2,7 @@
 
 set -euo pipefail
 
-# ==================== КОНФИГУРАЦИЯ ====================
-VM_NAME="app-server)"
+VM_NAME="app-server"
 ZONE="ru-central1-a"
 SUBNET_NAME="default-${ZONE}"
 SSH_KEY_PATH="$HOME/.ssh/id_ed25519.pub"
@@ -13,7 +12,6 @@ APP_SOURCE_DIR="./app"
 REMOTE_APP_DIR="/home/${VM_USER}/app"
 COMPOSE_FILE="docker-compose.yml"
 
-# ==================== 1. СОЗДАНИЕ ВМ ====================
 echo "Create virtual machine ${VM_NAME} in the ${ZONE}..."
 
 yc compute instance create \

@@ -6,7 +6,217 @@ on:
   pull_request:
     branches: [ main, master ]
 
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository }}/app
+  APP_IMAGE: app:ci
+
 jobs:
+  build:
+    name: Build Docker image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Login to GHCR
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build & (push on main)
+        uses: docker/build-push-action@v5
+        with:
+          context: ./app
+          file: ./app/Dockerfile
+          push: ${{ github.event_name != 'pull_request' }}
+          load: true
+          tags: |
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Save image
+        run: docker save "${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}" -o /tmp/image.tar
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-image
+          path: /tmp/image.tar
+          retention-days: 1
+
+  run:
+    name: Run container
+    needs: build
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_DB: project-sem-1
+          POSTGRES_USER: validator
+          POSTGRES_PASSWORD: val1dat0r
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download image artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: app-image
+          path: /tmp
+
+      - name: Load image into Docker
+        run: docker load -i /tmp/image.tar
+
+      - name: Run service container
+        run: |
+          docker run -d --name app \
+            --network host \
+            -e POSTGRES_HOST=localhost \
+            -e POSTGRES_PORT=5432 \
+            -e POSTGRES_DB=project-sem-1 \
+            -e POSTGRES_USER=validator \
+            -e POSTGRES_PASSWORD=val1dat0r \
+            "${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}"
+          sleep 3
+          docker inspect -f '{{.State.Running}}' app | grep -q true \
+            || { echo "❌ container not running"; docker logs app; exit 1; }
+          docker ps -a
+
+      - name: Make scripts executable
+        run: |
+          chmod +x scripts/prepare.sh
+          chmod +x scripts/tests.sh
+
+      - name: Prepare environment
+        run: ./scripts/prepare.sh
+        env:
+          POSTGRES_HOST: localhost
+          POSTGRES_PORT: 5432
+          POSTGRES_DB: project-sem-1
+          POSTGRES_USER: validator
+          POSTGRES_PASSWORD: val1dat0r
+
+      - name: Test Level 1
+        id: test-level-1
+        continue-on-error: true
+        run: ./scripts/tests.sh 1
+        env:
+          POSTGRES_HOST: localhost
+          POSTGRES_PORT: 5432
+          POSTGRES_DB: project-sem-1
+          POSTGRES_USER: validator
+          POSTGRES_PASSWORD: val1dat0r
+
+      - name: Test Level 2
+        id: test-level-2
+        continue-on-error: true
+        run: ./scripts/tests.sh 2
+        env:
+          POSTGRES_HOST: localhost
+          POSTGRES_PORT: 5432
+          POSTGRES_DB: project-sem-1
+          POSTGRES_USER: validator
+          POSTGRES_PASSWORD: val1dat0r
+
+      - name: Test Level 3
+        id: test-level-3
+        continue-on-error: true
+        run: ./scripts/tests.sh 3
+        env:
+          POSTGRES_HOST: localhost
+          POSTGRES_PORT: 5432
+          POSTGRES_DB: project-sem-1
+          POSTGRES_USER: validator
+          POSTGRES_PASSWORD: val1dat0r
+
+      - name: Check test results
+        if: always()
+        run: |
+          if [[ "${{ steps.test-level-1.outcome }}" == "success" ]] || \
+             [[ "${{ steps.test-level-2.outcome }}" == "success" ]] || \
+             [[ "${{ steps.test-level-3.outcome }}" == "success" ]]; then
+            echo "At least one test level passed successfully!"
+            exit 0
+          else
+            echo "All test levels failed!"
+            exit 1
+          fi
+
+      - name: Dump container logs on failure
+        if: failure()
+        run: |
+          echo "=== docker ps ==="
+          docker ps -a
+          echo "=== app logs ==="
+          docker logs app || true
+
+  deploy:
+    name: Deploy to Yandex Cloud
+    needs: [build, test]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+
+    outputs:
+      ip: ${{ steps.deploy.outputs.ip }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install yc CLI + jq
+        run: |
+          curl -fsSL https://storage.yandexcloud.net/yandexcloud-yc/install.sh \
+            | bash -s -- -i /tmp/yc -n
+          echo "/tmp/yc/bin" >> "$GITHUB_PATH"
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq jq rsync
+
+      - name: Configure yc CLI (service account key)
+        env:
+          YC_SA_KEY: ${{ secrets.YC_SA_KEY }}
+        run: |
+          echo "$YC_SA_KEY" > /tmp/sa-key.json
+          yc config profile create ci --service-account-key /tmp/sa-key.json
+          yc config set folder-id "${{ secrets.YC_FOLDER_ID }}"
+
+      - name: Prepare SSH key
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keygen -y -f ~/.ssh/id_ed25519 > ~/.ssh/id_ed25519.pub
+
+      - name: Deploy via run.sh
+        id: deploy
+        env:
+          APP_SOURCE_DIR: ./app
+          IMAGE_REF: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          KEEP_VM_ON_FAILURE: "1"
+        run: |
+          chmod +x ./run.sh
+          IP="$(./run.sh)"
+          echo "DEPLOYED_IP=$IP" >> "$GITHUB_ENV"
+          echo "ip=$IP"           >> "$GITHUB_OUTPUT"
+          echo "`http://$IP:8080\`" >> "$GITHUB_STEP_SUMMARY"
+
   test:
     name: Run Tests
     runs-on: ubuntu-latest
