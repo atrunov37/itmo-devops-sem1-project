@@ -117,7 +117,7 @@ func (s Store) InsertProducts(ctx context.Context, products []models.Product) (P
 	execStmt, err := tx.PrepareContext(ctx,
 		`INSERT INTO "project-sem-1".prices (product_id, name, category, price, create_date) `+
 			` VALUES($1,$2,$3,$4,$5) `+
-			`ON CONFLICT (name) DO NOTHING;`)
+			`ON CONFLICT (product_id) DO NOTHING;`)
 
 	if err != nil {
 		return ProductStats{}, err
@@ -184,7 +184,7 @@ func (s Store) CheckOrCreateTablesInDB(ctx context.Context) error {
 		category TEXT NOT NULL,
 		price INT NOT NULL,
 		create_date DATE NOT NULL,
-		UNIQUE(name)
+		UNIQUE(product_id)
 	);
 	`
 

@@ -190,7 +190,7 @@ func (h *Handler) handlePostApiRequest(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	data := store.ProductStats{TotalPrice: "0.00"}
+	data := store.ProductStats{TotalCount: 0, DuplicatesCount: 0, TotalItems: 0, TotalCategories: 0, TotalPrice: "0.00"}
 	if len(products) > 0 {
 		data, err = h.Store.InsertProducts(h.Context, products)
 
