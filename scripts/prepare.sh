@@ -8,3 +8,7 @@ CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
   -ldflags="-s -w" \
   -o ./bin/app \
   ./
+
+pwd
+
+ls -al
