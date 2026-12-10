@@ -30,7 +30,10 @@ set -euo pipefail
 cd /home/app
 
 sudo apt update
-sudo apt install -y docker docker-compose-plugin
+sudo apt install -y ca-certificates curl gnupg
+sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+
+sudo usermod -aG docker ubuntu
 
 docker-compose pull
 docker-compose up -d --force-recreate
