@@ -33,4 +33,4 @@ grep -rn 'ListenAndServe\|:8080\|PORT' --include='*.go' .
 
 curl -v -I http://localhost:8080
 
-curl -s -D - "http://localhost:8080/api/v0/prices?start=2024-01-01&end=2024-01-31&min=3&max=10" | head -c 500
+curl -s -D - "http://localhost:8080/api/v0/prices" | head -c 500

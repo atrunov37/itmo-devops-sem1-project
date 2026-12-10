@@ -36,7 +36,7 @@ func (s Store) QueryProducts(ctx context.Context, parameters models.InputParamet
 
 	psql := squirrel.StatementBuilder.PlaceholderFormat(squirrel.Dollar)
 
-	query := psql.Select("product_id, name, category, price, create_date").From(`"project-sem-1".prices`)
+	query := psql.Select("product_id, name, category, price, create_date").From(`prices`)
 
 	query = query.Where("create_date BETWEEN ?::date AND ?::date", parameters.StartDate.Format(time.DateOnly), parameters.EndDate.Format(time.DateOnly))
 	query = query.Where("price BETWEEN ? AND ?", parameters.MinValue, parameters.MaxValue)
@@ -122,7 +122,7 @@ func (s Store) InsertProducts(ctx context.Context, products []models.Product) (P
 	defer tx.Rollback()
 
 	execStmt, err := tx.PrepareContext(ctx,
-		`INSERT INTO "project-sem-1".prices (product_id, name, category, price, create_date) `+
+		`INSERT INTO prices (product_id, name, category, price, create_date) `+
 			` VALUES($1,$2,$3,$4,$5) `+
 			`ON CONFLICT (product_id) DO NOTHING;`)
 
@@ -185,7 +185,7 @@ func (s Store) CheckOrCreateTablesInDB(ctx context.Context) error {
 	}
 
 	query := `
-	CREATE TABLE IF NOT EXISTS "project-sem-1".prices (
+	CREATE TABLE IF NOT EXISTS prices (
 		id SERIAL PRIMARY KEY,
 		product_id TEXT NOT NULL,
 		name TEXT NOT NULL,
