@@ -20,7 +20,7 @@ pwd
 
 SSH_USER="${SSH_USER:-ubuntu}"
 REMOTE_DIR="${REMOTE_DIR:-/home/app}"
-SSH=(-i "$SSH_PRIVATE_KEY" -o StrictHostKeyChecking=no -o ConnectTimeout=10)
+SSH=(-i "$SSH_KEY_PATH" -o StrictHostKeyChecking=no -o ConnectTimeout=10)
 
 scp "${SSH[@]}" "$PWD/compose.yaml" "${SSH_USER}@${SERVER_IP}:${REMOTE_DIR}/"
 scp "${SSH[@]}" "$PWD/.env" "${SSH_USER}@${SERVER_IP}:${REMOTE_DIR}/"
