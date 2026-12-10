@@ -257,7 +257,7 @@ func (h *Handler) handleGetApiRequest(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.Header().Set("Content-Type", "application/zip")
-	w.Header().Set("Content-Disposition", `attachment; filename="archive.zip"`)
+	w.Header().Set("Content-Disposition", `attachment; filename="response.zip"`)
 	w.Header().Set("Content-Length", strconv.Itoa(buf.Len()))
 	w.Write(buf.Bytes())
 }
