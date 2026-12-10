@@ -29,8 +29,6 @@ ps aux | grep -v grep | grep -E 'bin/app|go-api'
 
 ss -tlnp | grep -E ':(8080|8081|8000|3000)\b' || echo "ничего не слушает"
 
-./bin/app 2>&1 | head -100
-
 grep -rn 'ListenAndServe\|:8080\|PORT' --include='*.go' .
 
 curl -v -I http://localhost:8080
