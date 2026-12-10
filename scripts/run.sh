@@ -9,7 +9,7 @@ set -euo pipefail
 
 # Deploy to VM via SSH
 : "${SERVER_IP:?Not set server ip}"
-: "${SSH_PRIVATE_KEY:?not set private key}"
+: "${SSH_KEY_PATH:?not set private key path}"
 
 PWD="${GITHUB_WORKSPACE:-$(pwd)}"
 
