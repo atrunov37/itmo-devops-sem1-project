@@ -31,7 +31,7 @@ func validateParameters(url *url.URL) (parameters models.InputParameters, err er
 		StartDate: time.Date(1, 1, 1, 0, 0, 0, 0, time.UTC),
 		EndDate:   time.Date(9999, 12, 31, 0, 0, 0, 0, time.UTC),
 		MinValue:  0,
-		MaxValue:  9999999999999,
+		MaxValue:  2147483600,
 	}
 
 	if url.Query().Has("start") {
