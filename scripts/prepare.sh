@@ -1,14 +1,14 @@
 #!/bin/bash
 
-docker build -t go-api .
+set -euo pipefail
 
-# CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
-#   go build \
-#   -trimpath \
-#   -ldflags="-s -w" \
-#   -o ./bin/app \
-#   ./
+#docker build -t go-api .
 
-# pwd
+CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
+   go build \
+   -trimpath \
+   -ldflags="-s -w" \
+   -o ./bin/app \
+   ./
 
-# ls -al
+return 0
