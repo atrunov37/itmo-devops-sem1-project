@@ -37,6 +37,8 @@ sudo usermod -aG docker ubuntu
 
 docker --version
 
+docker build -t go-api .
+
 docker compose pull
 docker compose up -d --force-recreate
 
