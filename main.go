@@ -10,7 +10,6 @@ import (
 	"io"
 	"net/http"
 	"net/url"
-	"os"
 	"project_sem/internal/archiveutil"
 	"project_sem/internal/models"
 	"project_sem/internal/store"
@@ -264,8 +263,6 @@ func (h *Handler) handleGetApiRequest(w http.ResponseWriter, r *http.Request) {
 }
 
 func main() {
-	port := os.Getenv("APP_PORT")
-
 	r := chi.NewRouter()
 
 	ctx := context.Background()
@@ -290,7 +287,7 @@ func main() {
 	r.Get("/api/v0/prices", h.handleGetApiRequest)
 	r.Post("/api/v0/prices", h.handlePostApiRequest)
 
-	err = http.ListenAndServe(":"+port, r)
+	err = http.ListenAndServe(":8080", r)
 
 	if err != nil {
 		panic(err)
