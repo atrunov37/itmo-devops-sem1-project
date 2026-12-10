@@ -11,12 +11,19 @@ set -euo pipefail
 : "${SERVER_IP:?Not set server ip}"
 : "${SSH_PRIVATE_KEY:?not set private key}"
 
+PWD="${GITHUB_WORKSPACE:-$(pwd)}"
+
+ls -al
+
+pwd
+
+
 SSH_USER="${SSH_USER:-ubuntu}"
 REMOTE_DIR="${REMOTE_DIR:-/home/app}"
 SSH=(-i "$SSH_PRIVATE_KEY" -o StrictHostKeyChecking=no -o ConnectTimeout=10)
 
-scp "${SSH[@]}" "compose.yml" "${SSH_USER}@${SERVER_IP}:${REMOTE_DIR}/"
-scp "${SSH[@]}" ".env" "${SSH_USER}@${SERVER_IP}:${REMOTE_DIR}/"
+scp "${SSH[@]}" "$PWD/compose.yml" "${SSH_USER}@${SERVER_IP}:${REMOTE_DIR}/"
+scp "${SSH[@]}" "$PWD/.env" "${SSH_USER}@${SERVER_IP}:${REMOTE_DIR}/"
 
 ssh "${SSH[@]}" "${SSH_USER}@${SERVER_IP}" bash -s <<'EOF'
 set -euo pipefail
