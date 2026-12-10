@@ -34,63 +34,71 @@ func validateParameters(url *url.URL) (parameters models.InputParameters, err er
 		MaxValue:  9999999999999,
 	}
 
-	start := url.Query().Get("start")
+	if url.Query().Has("start") {
+		start := url.Query().Get("start")
 
-	if start == "" {
-		return models.InputParameters{}, errors.New("Start parameter must be set")
+		if start == "" {
+			return models.InputParameters{}, errors.New("Start parameter must be set")
+		}
+
+		startDate, err := time.Parse(time.DateOnly, start)
+		if err != nil {
+			return models.InputParameters{}, err
+		}
+
+		parameters.StartDate = startDate
 	}
 
-	startDate, err := time.Parse(time.DateOnly, start)
-	if err != nil {
-		return models.InputParameters{}, err
+	if url.Query().Has("end") {
+		end := url.Query().Get("end")
+
+		if end == "" {
+			return models.InputParameters{}, errors.New("End parameter must be set")
+		}
+
+		endDate, err := time.Parse(time.DateOnly, end)
+		if err != nil {
+			return models.InputParameters{}, err
+		}
+
+		parameters.EndDate = endDate
 	}
 
-	parameters.StartDate = startDate
-
-	end := url.Query().Get("end")
-
-	if end == "" {
-		return models.InputParameters{}, errors.New("End parameter must be set")
-	}
-
-	endDate, err := time.Parse(time.DateOnly, end)
-	if err != nil {
-		return models.InputParameters{}, err
-	}
-
-	parameters.EndDate = endDate
-
-	if startDate.After(endDate) {
+	if parameters.StartDate.After(parameters.EndDate) {
 		return models.InputParameters{}, errors.New("Start date must be earlier than end date")
 	}
 
-	min := url.Query().Get("min")
+	if url.Query().Has("min") {
+		min := url.Query().Get("min")
 
-	if min == "" {
-		return models.InputParameters{}, errors.New("Min parameter must be set")
+		if min == "" {
+			return models.InputParameters{}, errors.New("Min parameter must be set")
+		}
+
+		minValue, err := strconv.Atoi(min)
+		if err != nil {
+			return models.InputParameters{}, err
+		}
+
+		parameters.MinValue = minValue * 100
 	}
 
-	minValue, err := strconv.Atoi(min)
-	if err != nil {
-		return models.InputParameters{}, err
+	if url.Query().Has("max") {
+		max := url.Query().Get("max")
+
+		if max == "" {
+			return models.InputParameters{}, errors.New("Max parameter must be set")
+		}
+
+		maxValue, err := strconv.Atoi(max)
+		if err != nil {
+			return models.InputParameters{}, err
+		}
+
+		parameters.MaxValue = maxValue * 100
 	}
 
-	parameters.MinValue = minValue * 100
-
-	max := url.Query().Get("max")
-
-	if max == "" {
-		return models.InputParameters{}, errors.New("Max parameter must be set")
-	}
-
-	maxValue, err := strconv.Atoi(max)
-	if err != nil {
-		return models.InputParameters{}, err
-	}
-
-	parameters.MaxValue = maxValue * 100
-
-	if minValue > maxValue {
+	if parameters.MinValue > parameters.MaxValue {
 		return models.InputParameters{}, errors.New("Min parameter must be less than max")
 	}
 
