@@ -18,8 +18,8 @@ ls -al
 pwd
 
 
-SSH_USER="${SSH_USER:-ubuntu}"
-REMOTE_DIR="${REMOTE_DIR:-/home/app}"
+SSH_USER="ubuntu"
+REMOTE_DIR="/home/app"
 SSH=(-i "$SSH_KEY_PATH" -o StrictHostKeyChecking=no -o ConnectTimeout=10)
 
 scp "${SSH[@]}" "$PWD/compose.yaml" "${SSH_USER}@${SERVER_IP}:${REMOTE_DIR}/"
@@ -28,6 +28,9 @@ scp "${SSH[@]}" "$PWD/.env" "${SSH_USER}@${SERVER_IP}:${REMOTE_DIR}/"
 ssh "${SSH[@]}" "${SSH_USER}@${SERVER_IP}" bash -s <<'EOF'
 set -euo pipefail
 cd /home/app
+
+sudo apt update
+sudo apt install -y docker docker-compose-plugin
 
 docker-compose pull
 docker-compose up -d --force-recreate
