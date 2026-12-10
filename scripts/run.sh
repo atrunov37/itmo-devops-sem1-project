@@ -2,4 +2,4 @@
 
 #docker compose up -d
 
-cd .. && ./bin/app
+./bin/app
