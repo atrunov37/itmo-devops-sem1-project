@@ -2,8 +2,4 @@
 
 #docker compose up -d
 
-pwd
-
-ls -al
-
-./bin/app
+docker run --name go-api -d -p 8080:8080 go-api
