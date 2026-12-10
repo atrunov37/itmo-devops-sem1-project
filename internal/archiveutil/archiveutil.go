@@ -84,7 +84,7 @@ func ReadCSV(r *csv.Reader) ([]models.Product, error) {
 		}
 
 		if len(l) < 5 {
-			return nil, fmt.Errorf("Not enough columns. Expected 5 columns, got %d", len(l))
+			continue
 		}
 
 		product := models.Product{
@@ -93,11 +93,21 @@ func ReadCSV(r *csv.Reader) ([]models.Product, error) {
 			Category: l[Category],
 		}
 
-		if product.CreateDate, err = time.Parse(time.DateOnly, l[CreateDate]); err != nil {
+		id := strings.TrimSpace(l[Id])
+		name := strings.TrimSpace(l[Name])
+		category := strings.TrimSpace(l[Category])
+		priceStr := strings.TrimSpace(l[Price])
+		dateStr := strings.TrimSpace(l[CreateDate])
+
+		if id == "" || name == "" || category == "" || priceStr == "" || dateStr == "" {
+			continue
+		}
+
+		createDate, err := time.Parse(time.DateOnly, dateStr)
+		if err != nil {
 			return nil, err
 		}
 
-		priceStr := strings.TrimSpace(l[Price])
 		priceFloat, err := strconv.ParseFloat(priceStr, 64)
 		if err != nil {
 			return nil, fmt.Errorf("invalid price value %q: %w", priceStr, err)
@@ -105,7 +115,13 @@ func ReadCSV(r *csv.Reader) ([]models.Product, error) {
 
 		product.Price = int(math.Round(priceFloat * 100))
 
-		products = append(products, product)
+		products = append(products, models.Product{
+			Id:         id,
+			Name:       name,
+			Category:   category,
+			Price:      int(math.Round(priceFloat * 100)),
+			CreateDate: createDate,
+		})
 	}
 
 	return products, nil

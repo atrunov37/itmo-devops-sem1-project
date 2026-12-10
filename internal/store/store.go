@@ -73,11 +73,11 @@ func (s Store) QueryProducts(ctx context.Context, parameters models.InputParamet
 }
 
 func InitConnectionToDB(ctx context.Context) (*sql.DB, error) {
-	userEnv := os.Getenv("DB_USER")
-	passwordEnv := os.Getenv("DB_PASSWORD")
-	dbEnv := os.Getenv("DB_NAME")
-	hostEnv := os.Getenv("DB_HOST")
-	port := os.Getenv("DB_PORT")
+	userEnv := os.Getenv("POSTGRES_USER")
+	passwordEnv := os.Getenv("POSTGRES_PASSWORD")
+	dbEnv := os.Getenv("POSTGRES_DB")
+	hostEnv := os.Getenv("POSTGRES_HOST")
+	port := os.Getenv("POSTGRES_PORT")
 
 	dsn := fmt.Sprintf(
 		"postgres://%s:%s@%s:%s/%s?sslmode=disable",
@@ -140,9 +140,10 @@ func (s Store) InsertProducts(ctx context.Context, products []models.Product) (P
 
 		if n, _ := res.RowsAffected(); n == 0 {
 			result.DuplicatesCount++
-		} else {
-			result.TotalItems++
+			continue
 		}
+
+		result.TotalItems++
 
 		_, ok := categories[product.Category]
 		if ok {
@@ -159,7 +160,7 @@ func (s Store) InsertProducts(ctx context.Context, products []models.Product) (P
 		return ProductStats{}, err
 	}
 
-	result.TotalPrice = fmt.Sprintf("%d.%02d", totalPrice, totalPrice%100)
+	result.TotalPrice = fmt.Sprintf("%.2f", float64(totalPrice)/100)
 	result.TotalCategories = len(categories)
 
 	return result, nil

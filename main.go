@@ -28,7 +28,12 @@ type Handler struct {
 }
 
 func validateParameters(url *url.URL) (parameters models.InputParameters, err error) {
-	parameters = models.InputParameters{}
+	parameters = models.InputParameters{
+		StartDate: time.Date(1, 1, 1, 0, 0, 0, 0, time.UTC),
+		EndDate:   time.Date(9999, 12, 31, 0, 0, 0, 0, time.UTC),
+		MinValue:  0,
+		MaxValue:  9999999999999,
+	}
 
 	start := url.Query().Get("start")
 
@@ -109,11 +114,28 @@ func (h *Handler) handlePostApiRequest(w http.ResponseWriter, r *http.Request) {
 		archiveType = "zip"
 	}
 
-	_, err := buf.ReadFrom(r.Body)
+	if strings.HasPrefix(r.Header.Get("Content-Type"), "multipart/form-data") {
+		if err := r.ParseMultipartForm(32 * 1024 * 1024); err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
 
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
-		return
+		file, _, err := r.FormFile("file")
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+		defer file.Close()
+
+		if _, err := io.Copy(&buf, file); err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+	} else {
+		if _, err := buf.ReadFrom(r.Body); err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
 	}
 
 	var products []models.Product
@@ -189,6 +211,8 @@ func (h *Handler) handlePostApiRequest(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
+
+	var err error
 
 	data := store.ProductStats{TotalCount: 0, DuplicatesCount: 0, TotalItems: 0, TotalCategories: 0, TotalPrice: "0.00"}
 	if len(products) > 0 {
