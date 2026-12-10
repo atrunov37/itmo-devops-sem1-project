@@ -46,6 +46,14 @@ jobs:
     - name: Prepare environment
       run: ./scripts/prepare.sh
 
+    - name: Setup SSH private key
+      env:
+         SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+      run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+
     - name: Run application
       run: ./scripts/run.sh
       env:
@@ -54,6 +62,8 @@ jobs:
         POSTGRES_DB: project-sem-1
         POSTGRES_USER: validator
         POSTGRES_PASSWORD: val1dat0r
+        SERVER_IP: ${{ vars.SERVER_IP }}
+        SSH_KEY_PATH: /home/runner/.ssh/id_ed25519
 
     - name: Test Level 1
       id: test-level-1
