@@ -290,7 +290,7 @@ func main() {
 	r.Get("/api/v0/prices", h.handleGetApiRequest)
 	r.Post("/api/v0/prices", h.handlePostApiRequest)
 
-	err = http.ListenAndServe("0.0.0.0:"+port, r)
+	err = http.ListenAndServe(":"+port, r)
 
 	if err != nil {
 		panic(err)
