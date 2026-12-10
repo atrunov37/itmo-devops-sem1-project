@@ -40,7 +40,6 @@ docker --version
 
 docker load -i /tmp/go-api.tar && rm -f /tmp/go-api.tar
 
-docker compose pull
 docker compose up -d --force-recreate
 
 docker compose ps
