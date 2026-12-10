@@ -89,8 +89,6 @@ func InitConnectionToDB(ctx context.Context) (*sql.DB, error) {
 		userEnv, passwordEnv, hostEnv, port, dbEnv,
 	)
 
-	log.Println(dsn)
-
 	if dsn == "" {
 		return nil, errors.New("Can not build DSN. Make sure that all connections settings were set correctly.")
 	}
@@ -179,10 +177,6 @@ func (s Store) CheckOrCreateTablesInDB(ctx context.Context) error {
 		return err
 	}
 	defer tx.Rollback()
-
-	if _, err := tx.ExecContext(ctx, `CREATE SCHEMA IF NOT EXISTS "project-sem-1"`); err != nil {
-		return err
-	}
 
 	query := `
 	CREATE TABLE IF NOT EXISTS prices (
