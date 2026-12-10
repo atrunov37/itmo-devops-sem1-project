@@ -7,3 +7,5 @@ set -euo pipefail
 # ./bin/app
 
 docker run --name go-api -d -p 8080:8080 go-api
+
+curl -I http://localhost:8080
