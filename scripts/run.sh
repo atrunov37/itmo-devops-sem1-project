@@ -7,9 +7,6 @@ set -euo pipefail
 # Run binary file localy to pass tests on Github CI/CD
 ./bin/app &
 
-SERVER_IP=${{secrets.SERVER_IP}}
-SSH_PRIVATE_KEY=${{secrets.SSH_PRIVATE_KEY}}
-
 # Deploy to VM via SSH
 : "${SERVER_IP:?Not set server ip}"
 : "${SSH_PRIVATE_KEY:?not set private key}"
