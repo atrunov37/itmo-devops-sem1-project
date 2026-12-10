@@ -22,7 +22,7 @@ SSH_USER="${SSH_USER:-ubuntu}"
 REMOTE_DIR="${REMOTE_DIR:-/home/app}"
 SSH=(-i "$SSH_PRIVATE_KEY" -o StrictHostKeyChecking=no -o ConnectTimeout=10)
 
-scp "${SSH[@]}" "$PWD/compose.yml" "${SSH_USER}@${SERVER_IP}:${REMOTE_DIR}/"
+scp "${SSH[@]}" "$PWD/compose.yaml" "${SSH_USER}@${SERVER_IP}:${REMOTE_DIR}/"
 scp "${SSH[@]}" "$PWD/.env" "${SSH_USER}@${SERVER_IP}:${REMOTE_DIR}/"
 
 ssh "${SSH[@]}" "${SSH_USER}@${SERVER_IP}" bash -s <<'EOF'
