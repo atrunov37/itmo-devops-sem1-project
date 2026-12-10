@@ -1,7 +1,5 @@
 #!/bin/bash
 
-#docker compose up -d
-
 set -euo pipefail
 
 # Run binary file localy to pass tests on Github CI/CD
@@ -12,11 +10,6 @@ set -euo pipefail
 : "${SSH_KEY_PATH:?not set private key path}"
 
 PWD="${GITHUB_WORKSPACE:-$(pwd)}"
-
-ls -al
-
-pwd
-
 
 SSH_USER="ubuntu"
 REMOTE_DIR="/home/app"
@@ -45,4 +38,4 @@ docker compose up -d --force-recreate
 docker compose ps
 EOF
 
-echo ${SERVER_IP}
+echo "http://${SERVER_IP}:8080"
