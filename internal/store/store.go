@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"log"
 	"os"
 	"project_sem/internal/models"
 	"time"
@@ -79,10 +80,16 @@ func InitConnectionToDB(ctx context.Context) (*sql.DB, error) {
 	hostEnv := os.Getenv("POSTGRES_HOST")
 	port := os.Getenv("POSTGRES_PORT")
 
+	if hostEnv == "" {
+		log.Fatal("POSTGRES_HOST is not set")
+	}
+
 	dsn := fmt.Sprintf(
 		"postgres://%s:%s@%s:%s/%s?sslmode=disable",
 		userEnv, passwordEnv, hostEnv, port, dbEnv,
 	)
+
+	log.Println(dsn)
 
 	if dsn == "" {
 		return nil, errors.New("Can not build DSN. Make sure that all connections settings were set correctly.")
