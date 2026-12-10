@@ -6,7 +6,9 @@ set -euo pipefail
 
 # ./bin/app
 
-docker run --name go-api -p 8080:8080 -d \
+docker run --name go-api --network host -d \
+  -e POSTGRES_HOST=localhost \
+  -e POSTGRES_PORT=5432 \
   -e POSTGRES_DB \
   -e POSTGRES_USER \
   -e POSTGRES_PASSWORD \
