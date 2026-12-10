@@ -18,4 +18,6 @@ WORKDIR /root/
 
 COPY --from=build /app/go-api .
 
+EXPOSE 8080
+
 CMD ["./go-api"]

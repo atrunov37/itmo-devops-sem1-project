@@ -2,6 +2,8 @@
 
 #docker compose up -d
 
-./bin/app
+set -euo pipefail
 
-return 0
+# ./bin/app
+
+docker run --name go-api -d -p 8080:8080 go-api
