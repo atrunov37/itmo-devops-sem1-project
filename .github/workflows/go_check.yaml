@@ -63,7 +63,7 @@ jobs:
         POSTGRES_USER: validator
         POSTGRES_PASSWORD: val1dat0r
         SERVER_IP: ${{ secrets.SERVER_IP }}
-        SSH_KEY_PATH: $HOME/.ssh/id_ed25519
+        SSH_KEY_PATH: /home/runner/.ssh/id_ed25519
 
     - name: Test Level 1
       id: test-level-1
